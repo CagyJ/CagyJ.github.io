@@ -12,6 +12,11 @@
     "https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd"
   ];
   const VIDEO_EXT = /\.(mts|m2ts|ts)$/i;
+  const UA = navigator.userAgent;
+  const IS_IOS = /iPad|iPhone|iPod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const IS_ANDROID = /Android/i.test(UA);
+  const IS_IOS_THIRD_PARTY = IS_IOS && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(UA);
+  const IS_DESKTOP = !IS_IOS && !IS_ANDROID;
 
   // 早期邀请码的哈希集合（Phase 0 信任制，不作为强安全边界）
   const EARLY_CODE_HASHES = new Set([
@@ -44,6 +49,10 @@
     resultBlock: $("resultBlock"),
     shareAllBtn: $("shareAllBtn"),
     downloadAllBtn: $("downloadAllBtn"),
+    resultHint: $("resultHint"),
+    modeDesc: $("modeDesc"),
+    modeCompat: $("modeCompat"),
+    modeFast: $("modeFast"),
     alert: $("alert"),
     quotaText: $("quotaText"),
     codeBtn: $("codeBtn")
@@ -51,6 +60,7 @@
 
   let queue = [];
   let busy = false;
+  let convertMode = "compat"; // compat：去隔行重编码（默认）；fast：原画直拷
   let ffmpegInstance = null;
   let loadPromise = null;
   let activeIndex = 0;
@@ -121,7 +131,17 @@
       `${sign}${pad(Math.floor(abs / 60))}${pad(abs % 60)}`;
   }
 
-  const SAVED_HINT = "若已在分享面板选择「存储视频」，请打开「照片 → 最近项目」顶部查看今天导入的视频；若未出现，可改用「全部下载」后在「文件」App 中共享存储。";
+  function savedHint() {
+    if (IS_IOS) {
+      return IS_IOS_THIRD_PARTY
+        ? "iPhone 上 Chrome 的文件分享不稳定。若已选「存储视频」，请到「照片 → 最近项目」顶部（今天）查看；若未成功，请改用 Safari 打开本页，或在「文件 → 下载」中点共享 →「存储视频」。"
+        : "若已选「存储视频」，请打开「照片 → 最近项目」顶部（今天）查看今天导入的视频。";
+    }
+    if (IS_ANDROID) {
+      return "在分享面板中选「图库 / Google 相册」即可；若未出现，可先「全部下载」，再在文件管理器中打开一次视频让相册收录。";
+    }
+    return "桌面端请直接下载 MP4；在 iPhone 上用 Safari 打开本页可一键存到「照片」。";
+  }
 
   function naturalCompare(a, b) {
     return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
@@ -196,7 +216,7 @@
         const save = document.createElement("button");
         save.type = "button";
         save.className = "q-save";
-        save.textContent = "存相册";
+        save.textContent = IS_DESKTOP ? "下载" : "存相册";
         save.addEventListener("click", () => shareOne(item));
         meta.appendChild(save);
       } else if (item.status === "failed" || item.status === "skipped") {
@@ -399,13 +419,22 @@
     let data = null;
     try {
       await ff.writeFile(input, new Uint8Array(await item.file.arrayBuffer()));
+      // 兼容模式：AVCHD 多为 1080i 隔行 H.264，直拷进 MP4 会让 Chrome / iOS 硬解绿屏。
+      // 去隔行 + 限制 1280 宽 + 重编码为 progressive yuv420p，全平台可播；极速模式保留原画直拷。
+      const videoArgs = convertMode === "compat"
+        ? [
+            "-vf", "yadif=0:-1:0,scale='min(1280,iw)':-2,setsar=1",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "22",
+            "-pix_fmt", "yuv420p", "-profile:v", "main", "-level", "4.0"
+          ]
+        : ["-c:v", "copy"];
       const code = await ff.exec([
         "-y",
         "-i", input,
         "-map", "0:v:0",
         "-map", "0:a?",
         "-map_metadata", "-1",
-        "-c:v", "copy",
+        ...videoArgs,
         "-c:a", "aac",
         "-b:a", "192k",
         "-metadata", `creation_time=${nowUTC}`,
@@ -510,37 +539,93 @@
     a.remove();
   }
 
+  function canShareFiles(files) {
+    return typeof navigator.share === "function" &&
+      typeof navigator.canShare === "function" &&
+      navigator.canShare({ files });
+  }
+
+  function downloadHint() {
+    if (IS_IOS) {
+      return "已下载到「文件 → 下载」，打开视频后点共享 →「存储视频」即可进相册；iPhone 上用 Safari 打开本页可直接一键存相册。";
+    }
+    if (IS_ANDROID) {
+      return "已下载到「下载」文件夹，打开一次视频即可在图库 / Google 相册中看到。";
+    }
+    return "已开始下载 MP4 到本机。";
+  }
+
+  // iOS 分享多个视频时「存储视频」常不可用或只保存部分，逐文件分享成功率最高
+  async function shareFilesSequentially(files) {
+    let shared = 0;
+    for (const file of files) {
+      try {
+        await navigator.share({ files: [file], title: file.name });
+        shared += 1;
+      } catch (error) {
+        if (error.name === "AbortError") return { status: shared ? "partial" : "cancel", shared };
+        console.warn("share failed", error);
+        return { status: "failed", shared };
+      }
+    }
+    return { status: "ok", shared };
+  }
+
   async function shareOne(item) {
     if (!item.resultFile) return;
-    if (navigator.canShare && navigator.canShare({ files: [item.resultFile] })) {
+    if (canShareFiles([item.resultFile])) {
       try {
         await navigator.share({ files: [item.resultFile], title: item.resultFile.name });
-        showAlert(SAVED_HINT);
+        showAlert(savedHint());
         return;
       } catch (error) {
         if (error.name === "AbortError") return;
+        console.warn("share failed", error);
       }
     }
     triggerDownload(item);
-    showAlert("已下载到「文件 → 下载」，打开后点分享 →「存储视频」即可进相册。");
+    showAlert(downloadHint());
   }
 
   async function shareAll() {
     const done = queue.filter((item) => item.status === "done");
     if (!done.length) return;
     const files = done.map((item) => item.resultFile);
-    if (navigator.canShare && navigator.canShare({ files })) {
+
+    if (IS_IOS) {
+      if (!canShareFiles([files[0]])) {
+        downloadAll();
+        showAlert(downloadHint());
+        return;
+      }
+      const { status, shared } = await shareFilesSequentially(files);
+      if (status === "ok") {
+        showAlert(savedHint());
+      } else if (status === "partial") {
+        showAlert(`已分享 ${shared} 个；其余请点对应行「存相册」继续，或改用「全部下载」。${savedHint()}`);
+      } else if (status === "failed") {
+        if (shared) {
+          showAlert(`已分享 ${shared} 个；后续需要重新点按才能唤起分享，请点对应行「存相册」。${savedHint()}`);
+        } else {
+          downloadAll();
+          showAlert(downloadHint());
+        }
+      }
+      return;
+    }
+
+    if (canShareFiles(files)) {
       try {
         await navigator.share({ files, title: "DV Saver 转换结果" });
-        showAlert(SAVED_HINT);
+        showAlert(savedHint());
         return;
       } catch (error) {
         if (error.name === "AbortError") return;
-        showAlert("一次分享全部文件失败，可点每个片段的「存相册」，或改用「全部下载」。");
-        return;
+        console.warn("share failed", error);
       }
     }
     downloadAll();
+    showAlert(downloadHint());
   }
 
   function downloadAll() {
@@ -548,7 +633,7 @@
     done.forEach((item, index) => {
       setTimeout(() => triggerDownload(item), index * 300);
     });
-    showAlert("已开始下载到「文件 → 下载」，可在文件 App 里多选后「共享 → 存储视频」进相册。");
+    showAlert(downloadHint());
   }
 
   function simpleHash(str) {
@@ -622,6 +707,36 @@
     }
   });
 
+  function setMode(mode) {
+    convertMode = mode === "fast" ? "fast" : "compat";
+    const compat = convertMode === "compat";
+    ui.modeCompat.classList.toggle("active", compat);
+    ui.modeFast.classList.toggle("active", !compat);
+    ui.modeCompat.setAttribute("aria-checked", String(compat));
+    ui.modeFast.setAttribute("aria-checked", String(!compat));
+    ui.modeDesc.textContent = compat
+      ? "去隔行重编码，iPhone / Chrome 均可正常播放"
+      : "原画直拷，速度最快；隔行素材可能绿屏";
+  }
+
+  function setupPlatformUI() {
+    if (IS_DESKTOP) {
+      ui.shareAllBtn.hidden = true;
+      ui.downloadAllBtn.textContent = "下载全部 MP4";
+      ui.resultHint.textContent = "桌面端直接下载即可；用 iPhone Safari 打开本页可一键存到「照片」。";
+    } else if (IS_IOS) {
+      ui.shareAllBtn.textContent = "全部存到「照片」";
+      ui.resultHint.textContent = IS_IOS_THIRD_PARTY
+        ? "iPhone Chrome 保存受限：优先分享到「存储视频」，失败请切 Safari 或在「文件 → 下载」中存储。"
+        : "视频日期已设为今天；iOS 会逐个唤起分享面板，请选「存储视频」，存入后在「照片 → 最近项目」顶部查看。";
+    } else {
+      ui.shareAllBtn.textContent = "全部存到「相册」";
+      ui.resultHint.textContent = "在分享面板中选「图库 / Google 相册」，视频日期已设为今天。";
+    }
+  }
+
+  ui.modeCompat.addEventListener("click", () => setMode("compat"));
+  ui.modeFast.addEventListener("click", () => setMode("fast"));
   ui.clearBtn.addEventListener("click", clearQueue);
   ui.convertBtn.addEventListener("click", convertAll);
   ui.shareAllBtn.addEventListener("click", shareAll);
@@ -633,6 +748,8 @@
   });
 
   checkBrowser();
+  setupPlatformUI();
+  setMode("compat");
   renderQuota();
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {

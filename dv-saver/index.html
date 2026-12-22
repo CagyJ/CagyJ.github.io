@@ -82,6 +82,19 @@
       </div>
     </section>
 
+    <section id="modeBlock" class="card mode-card" aria-label="转换模式">
+      <div class="mode-row">
+        <div class="mode-info">
+          <div class="mode-title">转换模式</div>
+          <div id="modeDesc" class="mode-desc">去隔行重编码，iPhone / Chrome 均可正常播放</div>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="转换模式">
+          <button id="modeCompat" class="seg active" type="button" role="radio" aria-checked="true">兼容</button>
+          <button id="modeFast" class="seg" type="button" role="radio" aria-checked="false">极速</button>
+        </div>
+      </div>
+    </section>
+
     <section id="queueBlock" class="queue" hidden>
       <div class="section-head">
         <span id="queueSummary"></span>
@@ -103,7 +116,7 @@
 
     <div id="resultBlock" class="result" hidden>
       <button id="shareAllBtn" class="btn-primary">全部存到「照片」</button>
-      <p class="result-hint">视频日期已设为今天，存入后在「照片 → 最近项目」顶部查看</p>
+      <p id="resultHint" class="result-hint">视频日期已设为今天，存入后在「照片 → 最近项目」顶部查看</p>
       <button id="downloadAllBtn" class="btn-tinted">全部下载</button>
     </div>
 
