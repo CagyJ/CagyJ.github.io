@@ -21,6 +21,7 @@
   const $ = (id) => document.getElementById(id);
   const ui = {
     notice: $("browserNotice"),
+    iosNotice: $("iosNotice"),
     dropzone: $("dropzone"),
     dirInput: $("dirInput"),
     fileInput: $("fileInput"),
@@ -111,6 +112,10 @@
     if (/MicroMessenger|WeChat/i.test(ua)) {
       ui.notice.textContent = "请点右上角「…」→「在 Safari 中打开」，微信内置浏览器不支持保存视频。";
       ui.notice.hidden = false;
+      return;
+    }
+    if (/iPad|iPhone|iPod/i.test(ua)) {
+      ui.iosNotice.hidden = false;
     }
   }
 
@@ -123,7 +128,7 @@
     ui.resultBlock.hidden = true;
     ui.statusBlock.hidden = true;
     ui.queueNote.hidden = true;
-    ui.fileLabel.textContent = "选择 AVCHD 文件夹";
+    ui.fileLabel.textContent = "选择 .MTS 文件";
     ui.convertBtn.disabled = true;
     ui.dirInput.value = "";
     ui.fileInput.value = "";
@@ -253,7 +258,11 @@
 
     const total = items.reduce((sum, item) => sum + item.size, 0);
     if (items.length === 0) {
-      throw new Error("没有找到 .MTS 视频。请选择 AVCHD 文件夹，或在 STREAM 目录里选择 .MTS 文件。");
+      const picked = raw.length ? [...new Set(raw.map((e) => {
+        const n = (e.path || e.file?.name || "").split("/").pop();
+        return n.includes(".") ? "." + n.split(".").pop().toUpperCase() : "未知类型";
+      }))].slice(0, 4).join("、") : "空";
+      throw new Error(`没有找到 .MTS 视频（本次选中：${picked}）。请进入 PRIVATE/AVCHD/BDMV/STREAM，勾选 00000.MTS 这类文件。`);
     }
     if (total > MAX_TOTAL_BYTES) {
       throw new Error(`本次选中 ${formatMB(total)}，超过单次 500 MB 上限，请分批选择（每次不超过 20 个片段）。`);
@@ -532,14 +541,21 @@
   });
   ui.dropzone.addEventListener("click", (e) => {
     if (e.target.closest("button")) return;
-    ui.dirInput.click();
+    ui.fileInput.click();
   });
   ui.dirInput.addEventListener("change", (e) => {
-    applyEntries(entriesFromFileList(e.target.files));
+    const files = e.target.files;
+    if (!files || files.length === 0) {
+      showAlert("当前 iOS 版本无法直接选择文件夹，请点「多选 .MTS」进入 STREAM 目录勾选。");
+    } else {
+      applyEntries(entriesFromFileList(files));
+    }
     e.target.value = "";
   });
   ui.fileInput.addEventListener("change", (e) => {
-    applyEntries(entriesFromFileList(e.target.files));
+    if (e.target.files && e.target.files.length) {
+      applyEntries(entriesFromFileList(e.target.files));
+    }
     e.target.value = "";
   });
 

@@ -48,10 +48,13 @@
     </header>
 
     <div id="browserNotice" class="notice" hidden></div>
+    <div id="iosNotice" class="notice tip" hidden>iOS 请进入「文件」→ PRIVATE/AVCHD/BDMV/STREAM → 点右上角「选择」勾选全部 .MTS；若素材还在读卡器里，先把 AVCHD 文件夹复制到「我的 iPhone」。</div>
 
     <section id="dropzone" class="card dropzone">
-      <input id="dirInput" type="file" webkitdirectory directory multiple hidden>
-      <input id="fileInput" type="file" accept=".mts,.m2ts,.ts,video/mp2t" multiple hidden>
+      <div class="sr-inputs">
+        <input id="fileInput" type="file" multiple>
+        <input id="dirInput" type="file" webkitdirectory directory multiple>
+      </div>
       <div class="import-icon" aria-hidden="true">
         <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
           <path d="M5 14a4 4 0 0 1 4-4h9.4a4 4 0 0 1 3 1.4L24 14h15a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V14Z" fill="#007AFF" opacity=".14"/>
@@ -60,11 +63,11 @@
           <path d="m25.4 25.4 3.8 2.4-3.8 2.4v-4.8Z" fill="#007AFF"/>
         </svg>
       </div>
-      <div id="fileLabel" class="drop-title">选择 AVCHD 文件夹</div>
-      <div class="drop-hint">自动识别 STREAM 里的全部 .MTS，逐个转换</div>
+      <div id="fileLabel" class="drop-title">选择 .MTS 文件</div>
+      <div class="drop-hint">可多选，自动逐个转换为 MP4</div>
       <div class="pick-row">
-        <button id="pickDirBtn" class="btn-filled" type="button">选择文件夹</button>
-        <button id="pickFilesBtn" class="btn-tinted" type="button">或多选 .MTS</button>
+        <button id="pickFilesBtn" class="btn-filled" type="button">多选 .MTS</button>
+        <button id="pickDirBtn" class="btn-tinted" type="button">选择文件夹</button>
       </div>
     </section>
 

@@ -1,4 +1,4 @@
-const CACHE = "dvsaver-v6";
+const CACHE = "dvsaver-v7";
 const ASSETS = [
   "./",
   "./index.html",

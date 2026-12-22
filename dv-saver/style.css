@@ -96,6 +96,15 @@ h1 {
   background: var(--card);
   border-radius: 12px;
 }
+/* iOS Safari 下 display:none / hidden 的 file input 可能无法由点击触发，改为视觉隐藏 */
+.sr-inputs {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
 .notice {
   margin-bottom: 14px;
   padding: 10px 14px;
@@ -103,6 +112,10 @@ h1 {
   background: var(--orange-tint);
   color: var(--orange);
   font-size: 13px;
+}
+.notice.tip {
+  background: var(--blue-tint);
+  color: var(--blue);
 }
 .dropzone {
   display: flex;
