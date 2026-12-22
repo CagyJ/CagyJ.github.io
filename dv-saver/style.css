@@ -1,0 +1,345 @@
+/* iOS 系统色板（浅色） */
+:root {
+  color-scheme: light;
+  --bg: #f2f2f7;                    /* systemGroupedBackground */
+  --card: #ffffff;                  /* secondarySystemGroupedBackground */
+  --fg: #000000;                    /* label */
+  --muted: #6e6e73;                 /* secondaryLabel */
+  --separator: rgba(60, 60, 67, .18);
+  --track: rgba(60, 60, 67, .12);
+  --blue: #007aff;                  /* systemBlue */
+  --blue-tint: #e8f2ff;
+  --green: #248a3d;                 /* systemDarkGreen，保证文字对比度 */
+  --green-tint: #e8f7ec;
+  --red: #d70015;                   /* systemDarkRed */
+  --red-tint: #ffeceb;
+  --orange: #b25000;                /* systemDarkOrange */
+  --orange-tint: #fff6e5;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 17px;                  /* iOS body */
+  line-height: 1.47;
+  touch-action: manipulation;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+           calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.page-header { margin: 0 4px 20px; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: block;
+}
+.brand-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.social-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: -8px;
+}
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .12s, transform .12s;
+}
+.social-link svg { width: 28px; height: 28px; display: block; }
+.social-link:active { opacity: .65; transform: scale(.94); }
+h1 {
+  margin: 0;
+  font-size: 34px;                  /* iOS Large Title */
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+.sub { margin: 5px 0 0; color: var(--muted); font-size: 15px; }
+
+.card {
+  background: var(--card);
+  border-radius: 12px;
+}
+.notice {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--orange-tint);
+  color: var(--orange);
+  font-size: 13px;
+}
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 24px 16px 18px;
+  cursor: pointer;
+  text-align: center;
+  transition: background .15s, box-shadow .15s;
+}
+.dropzone.dragover {
+  background: var(--blue-tint);
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+.import-icon { margin-bottom: 4px; line-height: 0; }
+.drop-title { font-size: 17px; font-weight: 600; word-break: break-all; }
+.drop-hint { font-size: 13px; color: var(--muted); }
+.pick-row { display: flex; gap: 8px; width: 100%; margin-top: 16px; }
+.pick-row button { flex: 1; }
+
+button {
+  font: inherit;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  min-height: 44px;                 /* iOS 最小触控目标 */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .12s, background .12s;
+}
+.btn-filled {
+  padding: 0 14px;
+  background: var(--blue);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+.btn-tinted {
+  padding: 0 14px;
+  background: var(--blue-tint);
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 500;
+}
+.btn-primary {
+  margin-top: 16px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  background: var(--blue);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 600;
+  border-radius: 12px;
+}
+.btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+.btn-filled:active, .btn-tinted:active, .btn-primary:active:not(:disabled) { opacity: .7; }
+
+.queue { margin-top: 22px; }
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 28px;
+  margin: 0 4px 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.grouped-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.queue-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 8px 14px;
+}
+.queue-item + .queue-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 0;
+  height: .5px;
+  background: var(--separator);
+}
+.q-name {
+  font-size: 15px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.q-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.q-state {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.q-state.waiting { background: var(--track); color: var(--muted); }
+.q-state.running { background: var(--blue-tint); color: var(--blue); }
+.q-state.done { background: var(--green-tint); color: var(--green); }
+.q-state.failed, .q-state.skipped { background: var(--red-tint); color: var(--red); }
+.queue-note {
+  margin: 8px 4px 0;
+  font-size: 13px;
+  color: var(--orange);
+}
+
+.status { margin-top: 18px; padding: 0 4px; }
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+#statusText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#statusPercent { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.bar { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.bar-fill { height: 100%; width: 0%; background: var(--blue); transition: width .2s; }
+
+.result { margin-top: 4px; }
+.result .btn-primary { margin-top: 12px; }
+.result .btn-tinted { margin-top: 8px; width: 100%; }
+.alert {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--red-tint);
+  color: var(--red);
+  font-size: 13px;
+}
+
+footer { margin-top: auto; padding-top: 32px; }
+.privacy { margin: 0 0 14px; color: var(--muted); font-size: 13px; text-align: center; }
+.quota-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.text-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  margin: -10px -8px;
+  background: none;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 8px;
+}
+.text-btn:active { opacity: .5; }
+.q-save {
+  min-height: 44px;
+  padding: 0 6px;
+  margin: -10px -6px;
+  background: none;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 8px;
+}
+.q-save:active { opacity: .5; }
+
+/* iPhone 13 mini（375pt）及更窄屏幕 */
+@media (max-width: 374px) {
+  .pick-row { gap: 6px; }
+  .btn-filled, .btn-tinted { padding: 0 10px; font-size: 14px; }
+  .q-meta { gap: 6px; }
+  .queue-item { padding: 8px 10px; }
+}
+
+/* 横屏：压缩留白，避免按钮被安全区挤出屏幕 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wrap {
+    padding-top: calc(12px + env(safe-area-inset-top));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .page-header { margin-bottom: 12px; }
+  .brand { margin-bottom: 8px; gap: 10px; }
+  .brand-icon { width: 36px; height: 36px; }
+  h1 { font-size: 28px; }
+  .dropzone { padding: 14px 16px; }
+  .import-icon { display: none; }
+  footer { padding-top: 16px; }
+}
+
+/* iOS 深色模式，跟随系统外观自动切换 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #000000;
+    --card: #1c1c1e;
+    --fg: #ffffff;
+    --muted: #98989f;
+    --separator: rgba(84, 84, 88, .6);
+    --track: rgba(84, 84, 88, .35);
+    --blue: #0a84ff;
+    --blue-tint: rgba(10, 132, 255, .18);
+    --green: #30d158;
+    --green-tint: rgba(48, 209, 88, .16);
+    --red: #ff453a;
+    --red-tint: rgba(255, 69, 58, .16);
+    --orange: #ff9f0a;
+    --orange-tint: rgba(255, 159, 10, .16);
+  }
+  .brand-icon { box-shadow: 0 0 0 .5px rgba(255, 255, 255, .16); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
