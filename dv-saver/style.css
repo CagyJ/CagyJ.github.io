@@ -117,6 +117,46 @@ h1 {
   background: var(--blue-tint);
   color: var(--blue);
 }
+/* iOS 上无法稳定选择文件夹，隐藏该入口避免误点 */
+.ios #pickDirBtn { display: none; }
+.guide {
+  margin-bottom: 14px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.guide summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::after {
+  content: "›";
+  margin-left: auto;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--muted);
+  transition: transform .15s;
+}
+.guide[open] summary::after { transform: rotate(90deg); }
+.guide ol {
+  margin: 0;
+  padding: 0 0 12px 20px;
+  color: var(--fg);
+  line-height: 1.55;
+}
+.guide li + li { margin-top: 6px; }
+.guide-foot {
+  margin: 0;
+  padding: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.guide summary + ol { border-top: .5px solid var(--separator); padding-top: 10px; }
 .dropzone {
   display: flex;
   flex-direction: column;

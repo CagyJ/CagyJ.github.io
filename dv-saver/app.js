@@ -24,6 +24,7 @@
   const ui = {
     notice: $("browserNotice"),
     iosNotice: $("iosNotice"),
+    iosGuide: $("iosGuide"),
     dropzone: $("dropzone"),
     dirInput: $("dirInput"),
     fileInput: $("fileInput"),
@@ -117,7 +118,9 @@
       return;
     }
     if (/iPad|iPhone|iPod/i.test(ua)) {
+      document.body.classList.add("ios");
       ui.iosNotice.hidden = false;
+      ui.iosGuide.hidden = false;
     }
   }
 
@@ -264,7 +267,7 @@
         const n = (e.path || e.file?.name || "").split("/").pop();
         return n.includes(".") ? "." + n.split(".").pop().toUpperCase() : "未知类型";
       }))].slice(0, 4).join("、") : "空";
-      throw new Error(`没有找到 .MTS 视频（本次选中：${picked}）。请进入 PRIVATE/AVCHD/BDMV/STREAM，勾选 00000.MTS 这类文件。`);
+      throw new Error(`没有找到 .MTS 视频（本次选中：${picked}）。请进入 PRIVATE/AVCHD/BDMV/STREAM，点右上角「选择」全选该目录，再回到本页全选即可。`);
     }
     if (total > MAX_TOTAL_BYTES) {
       throw new Error(`本次选中 ${formatMB(total)}，超过单次 500 MB 上限，请分批选择（每次不超过 20 个片段）。`);
@@ -328,7 +331,7 @@
     if (loadPromise) return loadPromise;
 
     loadPromise = (async () => {
-      if (!window.FFmpegWASM || !window.FFmpegUtil) {
+      if (!window.FFmpegWASM || typeof window.FFmpegWASM.FFmpeg !== "function") {
         throw new Error("引擎脚本未加载（请刷新页面重试；若仍失败请检查是否拦截了本站脚本）。");
       }
       const { FFmpeg } = window.FFmpegWASM;

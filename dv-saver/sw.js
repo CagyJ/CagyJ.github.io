@@ -1,12 +1,11 @@
-const CACHE = "dvsaver-v8";
+const CACHE = "dvsaver-v9";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
-  "./icon.svg",
-  "./vendor/ffmpeg.js",
-  "./vendor/util.js"
+  "./814.ffmpeg.js",
+  "./icon.svg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -33,7 +32,7 @@ self.addEventListener("fetch", (event) => {
         return fetch(event.request).then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE).then((c) => c.put(url, copy));
+            caches.open(CACHE).then((c) => c.put(url, copy)).catch(() => {});
           }
           return response;
         });
@@ -46,7 +45,7 @@ self.addEventListener("fetch", (event) => {
     fetch(event.request).then((response) => {
       if (response.ok) {
         const copy = response.clone();
-        caches.open(CACHE).then((c) => c.put(event.request, copy));
+        caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
       }
       return response;
     }).catch(() => caches.match(event.request))

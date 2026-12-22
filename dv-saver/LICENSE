@@ -25,7 +25,7 @@ SOFTWARE.
 Third-party component notice:
 
 The conversion engine is loaded at runtime from CDN:
-- @ffmpeg/ffmpeg (MIT) and @ffmpeg/util (MIT)
+- @ffmpeg/ffmpeg including 814.ffmpeg.js (MIT)
 - @ffmpeg/core (GPL-2.0-or-later; built with --enable-gpl)
 
 These components are not bundled with this repository's source code.
