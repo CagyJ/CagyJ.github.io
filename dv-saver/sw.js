@@ -1,12 +1,12 @@
-const CACHE = "dvsaver-v7";
+const CACHE = "dvsaver-v8";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
   "./icon.svg",
-  "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js",
-  "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/umd/index.js"
+  "./vendor/ffmpeg.js",
+  "./vendor/util.js"
 ];
 
 self.addEventListener("install", (event) => {
@@ -25,7 +25,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = event.request.url;
-  // 32 MB 核心体积大，命中缓存后直接复用，避免重复下载
+  // 31 MB 核心体积大，命中缓存后直接复用，避免重复下载
   if (url.includes("ffmpeg-core.wasm") || url.includes("ffmpeg-core.js")) {
     event.respondWith(
       caches.match(url).then((cached) => {

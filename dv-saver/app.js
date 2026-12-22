@@ -5,7 +5,9 @@
   const MAX_BYTES = 200 * 1024 * 1024;
   const MAX_TOTAL_BYTES = 500 * 1024 * 1024;
   const STORAGE_KEY = "dvsaver_usage_v1";
+  // 核心优先从本站加载（不依赖外部 CDN，国内网络稳定）；公网 CDN 仅作回退
   const CORE_SOURCES = [
+    "./vendor/core",
     "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd",
     "https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd"
   ];
@@ -309,16 +311,27 @@
     } while (batch.length > 0);
   }
 
+  async function loadBlobURL(url, mime, timeoutMs = 60000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return URL.createObjectURL(new Blob([await res.blob()], { type: mime }));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function loadFFmpeg() {
     if (ffmpegInstance) return ffmpegInstance;
     if (loadPromise) return loadPromise;
 
     loadPromise = (async () => {
       if (!window.FFmpegWASM || !window.FFmpegUtil) {
-        throw new Error("转换引擎脚本加载失败，请检查网络后刷新页面。");
+        throw new Error("引擎脚本未加载（请刷新页面重试；若仍失败请检查是否拦截了本站脚本）。");
       }
       const { FFmpeg } = window.FFmpegWASM;
-      const { toBlobURL } = window.FFmpegUtil;
       const instance = new FFmpeg();
       instance.on("progress", ({ progress }) => {
         if (activeTotal > 0 && Number.isFinite(progress)) {
@@ -331,8 +344,8 @@
       for (const base of CORE_SOURCES) {
         try {
           setStatus("正在加载转换引擎（首次约 32 MB）…", 5);
-          const coreURL = await toBlobURL(`${base}/ffmpeg-core.js`, "text/javascript");
-          const wasmURL = await toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm");
+          const coreURL = await loadBlobURL(`${base}/ffmpeg-core.js`, "text/javascript");
+          const wasmURL = await loadBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm");
           await instance.load({ coreURL, wasmURL });
           ffmpegInstance = instance;
           return instance;
@@ -340,7 +353,7 @@
           lastError = error;
         }
       }
-      throw lastError || new Error("转换引擎加载失败，请检查网络后重试。");
+      throw new Error("转换引擎加载失败（" + (lastError?.message || "网络超时") + "），请检查网络后重试。");
     })();
 
     try {
