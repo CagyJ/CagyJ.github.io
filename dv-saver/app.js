@@ -106,6 +106,23 @@
     return name.replace(/\.[^.]+$/, "");
   }
 
+  // 输出写入当前日期，避免沿用 DV 原始拍摄日期导致存进照片后排在很早的年份
+  function utcStamp(date) {
+    return date.toISOString().replace(/\.\d{3}Z$/, "Z");
+  }
+
+  function localQuickTimeStamp(date) {
+    const pad = (n) => String(n).padStart(2, "0");
+    const offset = -date.getTimezoneOffset();
+    const sign = offset >= 0 ? "+" : "-";
+    const abs = Math.abs(offset);
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T` +
+      `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}` +
+      `${sign}${pad(Math.floor(abs / 60))}${pad(abs % 60)}`;
+  }
+
+  const SAVED_HINT = "若已在分享面板选择「存储视频」，请打开「照片 → 最近项目」顶部查看今天导入的视频；若未出现，可改用「全部下载」后在「文件」App 中共享存储。";
+
   function naturalCompare(a, b) {
     return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
   }
@@ -376,6 +393,9 @@
 
     const input = "input.mts";
     const output = "output.mp4";
+    const now = new Date();
+    const nowUTC = utcStamp(now);
+    const nowLocal = localQuickTimeStamp(now);
     let data = null;
     try {
       await ff.writeFile(input, new Uint8Array(await item.file.arrayBuffer()));
@@ -384,17 +404,24 @@
         "-i", input,
         "-map", "0:v:0",
         "-map", "0:a?",
+        "-map_metadata", "-1",
         "-c:v", "copy",
         "-c:a", "aac",
         "-b:a", "192k",
-        "-movflags", "+faststart",
+        "-metadata", `creation_time=${nowUTC}`,
+        "-metadata:s:v:0", `creation_time=${nowUTC}`,
+        "-metadata", `com.apple.quicktime.creationdate=${nowLocal}`,
+        "-movflags", "+faststart+use_metadata_tags",
         output
       ]);
       if (code !== 0) throw new Error(`FFmpeg 退出码 ${code}`);
 
       data = await ff.readFile(output);
       const blob = new Blob([data], { type: "video/mp4" });
-      item.resultFile = new File([blob], baseName(item.name) + ".mp4", { type: "video/mp4" });
+      item.resultFile = new File([blob], baseName(item.name) + ".mp4", {
+        type: "video/mp4",
+        lastModified: now.getTime()
+      });
       item.resultUrl = URL.createObjectURL(blob);
 
       const usage = readUsage();
@@ -488,6 +515,7 @@
     if (navigator.canShare && navigator.canShare({ files: [item.resultFile] })) {
       try {
         await navigator.share({ files: [item.resultFile], title: item.resultFile.name });
+        showAlert(SAVED_HINT);
         return;
       } catch (error) {
         if (error.name === "AbortError") return;
@@ -504,6 +532,7 @@
     if (navigator.canShare && navigator.canShare({ files })) {
       try {
         await navigator.share({ files, title: "DV Saver 转换结果" });
+        showAlert(SAVED_HINT);
         return;
       } catch (error) {
         if (error.name === "AbortError") return;

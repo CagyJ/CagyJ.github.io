@@ -303,6 +303,7 @@ button {
 
 .result { margin-top: 4px; }
 .result .btn-primary { margin-top: 12px; }
+.result-hint { margin: 8px 4px 0; font-size: 13px; color: var(--muted); }
 .result .btn-tinted { margin-top: 8px; width: 100%; }
 .alert {
   margin: 14px 0 0;
